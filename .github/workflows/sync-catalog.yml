@@ -1,0 +1,41 @@
+name: Sync game catalog
+
+# Rebuilds catalog.json from the hub's manifest.json so games.html and
+# index.html always show the current games and categories.
+on:
+  schedule:
+    - cron: "17 */3 * * *"   # every 3 hours
+  workflow_dispatch:          # "Run workflow" button for an instant update
+  push:
+    paths:
+      - tools/build_catalog.py
+      - .github/workflows/sync-catalog.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-catalog
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build catalog.json
+        run: python tools/build_catalog.py
+      - name: Commit if changed
+        run: |
+          git add catalog.json
+          if git diff --cached --quiet; then
+            echo "No catalog changes."
+            exit 0
+          fi
+          git config user.name "catalog-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Sync game catalog from hub manifest"
+          git push
