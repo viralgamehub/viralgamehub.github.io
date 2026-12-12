@@ -98,15 +98,15 @@ form.contact button{justify-self:start;border:0;cursor:pointer;font:inherit}
 </main>
 <footer><a href="privacy.html" data-en="Privacy Policy" data-es="Política de privacidad"></a> · <a href="terms.html" data-en="Terms of Service" data-es="Términos de servicio"></a> · © 2026 Viral Gaming Hub</footer>
 <script>
-const C=[["puzzle","Puzzle & Board","Puzzles y tablero","🧩",33],["intelligence","Intelligence","Inteligencia","🧠",16],["cards","Cards","Cartas","🃏",16],["word","Word","Palabras","🔤",9],["arcade","Arcade","Arcade","🕹️",27],["adventure","Adventure","Aventura","🗡️",11],["dice","Dice","Dados","🎲",8],["party","Party","Fiesta","🎉",9]],R="https://raw.githubusercontent.com/voodoo-nicolas/voodoo-game-hub/master/media/hub/";
-const N=C.reduce((a,c)=>a+c[4],0);
+let C=[],N="100+";const R="https://raw.githubusercontent.com/voodoo-nicolas/voodoo-game-hub/master/media/hub/";
 let es=/^es/i.test(navigator.language);
 function draw(){document.documentElement.lang=es?"es":"en";
 document.querySelectorAll("[data-en]").forEach(e=>e.textContent=e.dataset[es?"es":"en"].replace("COUNT",N));
 document.getElementById("lang").textContent=es?"EN":"ES";
 document.querySelectorAll("[data-ph-en]").forEach(e=>e.placeholder=e.dataset[es?"phEs":"phEn"]);
-document.getElementById("cats").innerHTML=C.map(c=>"<a class='cat' href='games.html#"+c[0]+"'><img loading='lazy' alt='' src='"+"media/"+c[0]+".jpg'><span>"+c[3]+" "+(es?c[2]:c[1])+" · "+c[4]+"</span></a>").join("")}
+document.getElementById("cats").innerHTML=C.map(c=>"<a class='cat' href='games.html#"+c[0]+"'><img loading='lazy' alt='' src='"+"media/"+c[0]+".jpg' onerror=\"this.onerror=null;this.src='"+R+"categories/"+c[0]+".jpg'\"><span>"+c[3]+" "+(es?c[2]:c[1])+" · "+c[4]+"</span></a>").join("")}
 document.getElementById("lang").onclick=e=>{e.preventDefault();es=!es;draw()};draw();
+fetch("catalog.json",{cache:"no-cache"}).then(r=>r.json()).then(j=>{C=j.cats.map(c=>[c.k,c.n,c.ne,c.ic,c.g.length]);N=j.total;draw()}).catch(()=>{});
 </script>
 </body>
 </html>
